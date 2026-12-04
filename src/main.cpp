@@ -66,7 +66,7 @@ void initialize() {
   settings.itemRows = 1;
 
   AM.addAutons( //Adds the autos under one term. Any order works
-    autons("L Simple", exampleBlue, exampleRed, true), //The example for regular autons (true is only used once (sets default selected))
+    autons("Single Toggle", "Double Toggle", monoToggle, dualToggle, true), //The simple toggle Autons (true is only used once (sets default selected))
     utilAutons("Skills", skillsAuton, true), //Skills
     utilAutons("Simple Drive", basicDrive), //Simple 4-inch drive for when partner has AWP
     utilAutons("Odom Diag", measure_offsets), //Diagnostic (made by EZ Template)

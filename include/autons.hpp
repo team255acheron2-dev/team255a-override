@@ -5,10 +5,14 @@ void default_constants();
 //Autonomous Routines
 
 //Blue
-void exampleBlue();
+//void exampleBlue();
 
 //Red
-void exampleRed();
+//void exampleRed();
+
+//Colorless
+void monoToggle();
+void dualToggle();
 
 //Skills
 void skillsAuton();

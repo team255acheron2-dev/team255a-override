@@ -51,7 +51,17 @@ class brainSpacing { //Simple class with the name and pos variables, as well as 
     }
 
     void drawBox() { //Call when drawing box after making background
-        if (box == nullptr) createScreenObj();
+        if (box == nullptr) createScreenObj(name);
+        if (box == nullptr) return;
+
+        lv_obj_set_style_bg_color(box, lv_color_hex(color), 0); //Refreshes colors
+        lv_obj_set_style_border_color(box, lv_color_hex(color), 0);
+        lv_obj_set_style_text_color(text, lv_color_hex(textColor), 0);
+        lv_obj_clear_flag(box, LV_OBJ_FLAG_HIDDEN); //Shows the box
+    }
+
+    void drawBox(string uniqueName) {
+        if (box == nullptr) createScreenObj(uniqueName);
         if (box == nullptr) return;
 
         lv_obj_set_style_bg_color(box, lv_color_hex(color), 0); //Refreshes colors
@@ -66,7 +76,7 @@ class brainSpacing { //Simple class with the name and pos variables, as well as 
     }
 
     void reOrder() {
-        if (box == nullptr) createScreenObj();
+        if (box == nullptr) createScreenObj(name);
         lv_obj_move_foreground(box);
     }
 
@@ -85,7 +95,7 @@ class brainSpacing { //Simple class with the name and pos variables, as well as 
         int bottom; //The bottom bound
     }; //The struct need not be global or accessible by children, just the variable made from it
 
-    void createScreenObj() { //Creates the screen object if not already made
+    void createScreenObj(string name) { //Creates the screen object if not already made
         //This new way of drawing the box allows for rounded edges
         box = lv_obj_create(lv_scr_act()); //Creates a screen object named box
         lv_obj_set_size(box, pos.right - pos.left, pos.bottom - pos.top); //Sets the size based off the stored size
@@ -130,6 +140,23 @@ class autons : public brainSpacing { //The autons class that inherits brainSpaci
         selected = starts_selected; //Sets the selected state to what is given
     }
 
+    autons(string auton_name, string second_name, void (*Blue_Callback)(), void (*Red_Callback)()) {
+        name = auton_name; //Updates the name
+        secondName = second_name; //Updates the secondary name
+        blueCallback = Blue_Callback; //Sets the blue callback
+        redCallback = Red_Callback; //Sets the red callback
+        multiName = true; //Updates the internal data for 2 name
+    }
+
+    autons(string auton_name, string second_name, void (*Blue_Callback)(), void (*Red_Callback)(), bool starts_selected) {
+        name = auton_name; //Sets the name
+        secondName = second_name; //Updates the secondary name
+        blueCallback = Blue_Callback; //Sets callback 1
+        redCallback = Red_Callback; //Sets callback 2
+        selected = starts_selected; //Sets the selected state to what is given
+        multiName = true; //Updates the internal data for 2 name
+    }
+
     void (*blue_callback())() { //Returns the blue callback of the auton
         return blueCallback; //Returns it
     }
@@ -150,10 +177,20 @@ class autons : public brainSpacing { //The autons class that inherits brainSpaci
         return name; //Returns it
     }
 
+    string secondNameIs() const {
+        return secondName;
+    }
+
+    bool isMultiName() const {
+        return multiName;
+    }
+
     private: //The private section. The protected section of the parent gets added to this section
     void (*blueCallback)(); //Blue callback
     void (*redCallback)(); //Red callback
     bool selected = false; //Selected variable
+    string secondName = ""; //Second Name String in case the auton wants that
+    bool multiName = false; //The boolean for if the auton has 2 unique names
 };
 
 
@@ -721,7 +758,8 @@ class AutonManager {
             
                 color = a.isSelected() ? YELLOW : BLACK; //Sets background color to yellow if selected, black if not
                 pros::screen::set_eraser(BLACK);
-                a.drawBox(); //Draws the auton
+                a.isMultiName() ? a.drawBox(screenID == 1 ? a.nameIs() : a.secondNameIs()) : a.drawBox(); //Draws the auton
+                //If it has 2 names then it grabs whichever name should be displayed for the screen
             }
 
             for (auto &u : utilAutos) {
