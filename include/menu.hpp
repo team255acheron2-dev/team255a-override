@@ -50,24 +50,15 @@ class brainSpacing { //Simple class with the name and pos variables, as well as 
                 (y <= pos.bottom&&y >= pos.top)); //Returns if all are true
     }
 
-    void drawBox() { //Call when drawing box after making background
-        if (box == nullptr) createScreenObj(name);
+    void drawBox(char id) {
+        if (box == nullptr) createScreenObj();
         if (box == nullptr) return;
 
         lv_obj_set_style_bg_color(box, lv_color_hex(color), 0); //Refreshes colors
         lv_obj_set_style_border_color(box, lv_color_hex(color), 0);
         lv_obj_set_style_text_color(text, lv_color_hex(textColor), 0);
         lv_obj_clear_flag(box, LV_OBJ_FLAG_HIDDEN); //Shows the box
-    }
-
-    void drawBox(string uniqueName) {
-        if (box == nullptr) createScreenObj(uniqueName);
-        if (box == nullptr) return;
-
-        lv_obj_set_style_bg_color(box, lv_color_hex(color), 0); //Refreshes colors
-        lv_obj_set_style_border_color(box, lv_color_hex(color), 0);
-        lv_obj_set_style_text_color(text, lv_color_hex(textColor), 0);
-        lv_obj_clear_flag(box, LV_OBJ_FLAG_HIDDEN); //Shows the box
+        lv_label_set_text(text, (isMultiName()&&id==2 ? secondName : name).c_str());
     }
 
     void hideBox() {
@@ -76,7 +67,7 @@ class brainSpacing { //Simple class with the name and pos variables, as well as 
     }
 
     void reOrder() {
-        if (box == nullptr) createScreenObj(name);
+        if (box == nullptr) createScreenObj();
         lv_obj_move_foreground(box);
     }
 
@@ -87,6 +78,10 @@ class brainSpacing { //Simple class with the name and pos variables, as well as 
         pos.bottom = bottom; //Sets bottom to bottom
     }
 
+    bool isMultiName() const {
+        return multiName;
+    }
+
     private: //Section that can't be accessed even by children
     struct brainPosition { //Struct to group the bounds of pixels into one name
         int left; //The left bound
@@ -95,7 +90,7 @@ class brainSpacing { //Simple class with the name and pos variables, as well as 
         int bottom; //The bottom bound
     }; //The struct need not be global or accessible by children, just the variable made from it
 
-    void createScreenObj(string name) { //Creates the screen object if not already made
+    void createScreenObj() { //Creates the screen object if not already made
         //This new way of drawing the box allows for rounded edges
         box = lv_obj_create(lv_scr_act()); //Creates a screen object named box
         lv_obj_set_size(box, pos.right - pos.left, pos.bottom - pos.top); //Sets the size based off the stored size
@@ -122,6 +117,8 @@ class brainSpacing { //Simple class with the name and pos variables, as well as 
     brainPosition pos; //The position for it
     lv_obj_t *box = nullptr;
     lv_obj_t *text = nullptr;
+    string secondName = ""; //Second Name String in case the auton wants that
+    bool multiName = false; //The boolean for if the auton has 2 unique names
 };
 
 class autons : public brainSpacing { //The autons class that inherits brainSpacing (parent class) and sets default to public
@@ -173,12 +170,12 @@ class autons : public brainSpacing { //The autons class that inherits brainSpaci
         selected = set_to; //Updates the state
     }
 
-    string nameIs() const { //Returns the name of the member's string
-        return name; //Returns it
-    }
+    string nameIs(char id) const { //Returns the name of the member's string
+        if (id == 2 && isMultiName()) {
+            return secondName;
+        }
 
-    string secondNameIs() const {
-        return secondName;
+        return name; //Returns it
     }
 
     bool isMultiName() const {
@@ -189,8 +186,6 @@ class autons : public brainSpacing { //The autons class that inherits brainSpaci
     void (*blueCallback)(); //Blue callback
     void (*redCallback)(); //Red callback
     bool selected = false; //Selected variable
-    string secondName = ""; //Second Name String in case the auton wants that
-    bool multiName = false; //The boolean for if the auton has 2 unique names
 };
 
 
@@ -445,7 +440,7 @@ class AutonManager {
             getID() == 1 ? output = "Blue" : output = "Red"; //Sets it to this by default (if nothing selected, show color)
             for (const auto &a : autos) { //Goes through the autons
                 if (a.isSelected()) { //If any are selected
-                    output = a.nameIs(); //Set the string to the name and
+                    output = a.nameIs(getID()); //Set the string to the name and
                     output += getID() == 1 ? " B" : " R"; //The color tag
                 }
             }
@@ -729,7 +724,7 @@ class AutonManager {
                 textColor = BLACK; //Sets the text color to black
                 color = u.isSelected() ? YELLOW : WHITE; //And the background to yellow if selected and white otherwise
                 pros::screen::set_eraser(BLACK);
-                u.drawBox(); //Then it draws the auton
+                u.drawBox(getID()); //Then it draws the auton
             }
             //All screens auto-fill in any available space,
             //So even though the utilities probably will have less
@@ -758,7 +753,7 @@ class AutonManager {
             
                 color = a.isSelected() ? YELLOW : BLACK; //Sets background color to yellow if selected, black if not
                 pros::screen::set_eraser(BLACK);
-                a.isMultiName() ? a.drawBox(screenID == 1 ? a.nameIs() : a.secondNameIs()) : a.drawBox(); //Draws the auton
+                a.drawBox(getID()); //Draws the auton
                 //If it has 2 names then it grabs whichever name should be displayed for the screen
             }
 
@@ -775,7 +770,7 @@ class AutonManager {
             if (u.getID() == 3) textColor = BLACK; //If utility, set text to white
             color = WHITE; //Background color is white
             pros::screen::set_eraser(BLACK);
-            u.drawBox(); //Draws the utility box
+            u.drawBox(getID()); //Draws the utility box
         } //They get drawn once
     }
 
@@ -789,7 +784,7 @@ class AutonManager {
             setID(autonID); //Sets the screen ID so if nothing is selected the current screen is saved
 
             for (auto &a : autos) { //For every auton stored
-                autonName == a.nameIs() ? a.setSelected(true) : a.setSelected(false);
+                autonName == a.nameIs(getID()) ? a.setSelected(true) : a.setSelected(false);
                 a.isSelected() ? autoIsSelected = true : 1; //If auto is selected, tell manager an auto is selected
             }
 
@@ -835,7 +830,7 @@ class AutonManager {
         string outputString = "\n" + std::to_string(getID()); //Sets it to the screen ID by default
         for (auto &a : autos) { //For every auton
             if (a.isSelected()) { //If it is selected
-                outputString = a.nameIs() + "\n" + std::to_string(getID()); //Set the name, make a new line, add ID
+                outputString = a.nameIs(getID()) + "\n" + std::to_string(getID()); //Set the name, make a new line, add ID
             }
         }
 

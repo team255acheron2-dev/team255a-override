@@ -74,23 +74,22 @@ float turn(float angle) { //Formula for absolute turns. Input angle for red side
 //}
 
 void monoToggle() {
-  chassis.pid_drive_set(-2_in, DRIVE_SPEED, false);
+  chassis.pid_drive_set(6_in, DRIVE_SPEED, true);
+  chassis.pid_wait_quick();
+  pros::delay(200);
+  chassis.pid_drive_set(-10_in, 127, false);
   chassis.pid_wait_quick();
 }
 
 void dualToggle() { //The simple toggle auton
-  chassis.pid_drive_set(-2_in, DRIVE_SPEED, false);
-  chassis.pid_wait_quick();
-  pros::delay(1);
-  chassis.pid_drive_set(3_in, DRIVE_SPEED, true);
-  chassis.pid_wait_quick();
-  pros::delay(.5);
-  chassis.pid_drive_set(-4_in, DRIVE_SPEED, false);
-  chassis.pid_wait_quick();
+  monoToggle();
+  pros::delay(1000);
+  monoToggle();
 }
 
 void skillsAuton() { // Look for ways to implement odom effectively in future seasons
-
+  chassis.pid_drive_set(50_in, DRIVE_SPEED, true);
+  chassis.pid_wait();
 }
 
 void basicDrive() {

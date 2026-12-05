@@ -1,7 +1,7 @@
 {
   "py/object": "pros.conductor.project.Project",
   "py/state": {
-    "project_name": "255A Start of Season",
+    "project_name": "255A Black Rock",
     "target": "v5",
     "templates": {
       "EZ-Template": {
@@ -424,8 +424,8 @@
       }
     },
     "upload_options": {
-      "description": "255A's code for the start of the 2026-2027 Season!",
-      "icon": "alien"
+      "description": "255A's code for the blended Black Rock Comp",
+      "icon": "pros"
     },
     "use_early_access": false
   }
