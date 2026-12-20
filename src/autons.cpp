@@ -65,16 +65,31 @@ float turn(float angle) { //Formula for absolute turns. Input angle for red side
 
 
 
-void exampleBlue() { // The example function for a blue side. This could have coordinate callbacks or anything else
+//void exampleBlue() { // The example function for a blue side. This could have coordinate callbacks or anything else
 
+//}
+
+//void exampleRed() { //The example function for a red side. This gets paired with the blue (to make one menu item)
+
+//}
+
+void monoToggle() {
+  chassis.pid_drive_set(6_in, DRIVE_SPEED, true);
+  chassis.pid_wait_quick();
+  pros::delay(200);
+  chassis.pid_drive_set(-10_in, 127, false);
+  chassis.pid_wait_quick();
 }
 
-void exampleRed() { //The example function for a red side. This gets paired with the blue (to make one menu item)
-
+void dualToggle() { //The simple toggle auton
+  monoToggle();
+  pros::delay(1000);
+  monoToggle();
 }
 
 void skillsAuton() { // Look for ways to implement odom effectively in future seasons
-
+  chassis.pid_drive_set(50_in, DRIVE_SPEED, true);
+  chassis.pid_wait();
 }
 
 void basicDrive() {

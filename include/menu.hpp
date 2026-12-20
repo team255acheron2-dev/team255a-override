@@ -50,7 +50,7 @@ class brainSpacing { //Simple class with the name and pos variables, as well as 
                 (y <= pos.bottom&&y >= pos.top)); //Returns if all are true
     }
 
-    void drawBox() { //Call when drawing box after making background
+    void drawBox(char id) {
         if (box == nullptr) createScreenObj();
         if (box == nullptr) return;
 
@@ -58,6 +58,7 @@ class brainSpacing { //Simple class with the name and pos variables, as well as 
         lv_obj_set_style_border_color(box, lv_color_hex(color), 0);
         lv_obj_set_style_text_color(text, lv_color_hex(textColor), 0);
         lv_obj_clear_flag(box, LV_OBJ_FLAG_HIDDEN); //Shows the box
+        lv_label_set_text(text, (isMultiName()&&id==2 ? secondName : name).c_str());
     }
 
     void hideBox() {
@@ -75,6 +76,10 @@ class brainSpacing { //Simple class with the name and pos variables, as well as 
         pos.right = right; //Sets right to right
         pos.top = top; //Sets top to top
         pos.bottom = bottom; //Sets bottom to bottom
+    }
+
+    bool isMultiName() const {
+        return multiName;
     }
 
     private: //Section that can't be accessed even by children
@@ -112,6 +117,8 @@ class brainSpacing { //Simple class with the name and pos variables, as well as 
     brainPosition pos; //The position for it
     lv_obj_t *box = nullptr;
     lv_obj_t *text = nullptr;
+    string secondName = ""; //Second Name String in case the auton wants that
+    bool multiName = false; //The boolean for if the auton has 2 unique names
 };
 
 class autons : public brainSpacing { //The autons class that inherits brainSpacing (parent class) and sets default to public
@@ -130,6 +137,23 @@ class autons : public brainSpacing { //The autons class that inherits brainSpaci
         selected = starts_selected; //Sets the selected state to what is given
     }
 
+    autons(string auton_name, string second_name, void (*Blue_Callback)(), void (*Red_Callback)()) {
+        name = auton_name; //Updates the name
+        secondName = second_name; //Updates the secondary name
+        blueCallback = Blue_Callback; //Sets the blue callback
+        redCallback = Red_Callback; //Sets the red callback
+        multiName = true; //Updates the internal data for 2 name
+    }
+
+    autons(string auton_name, string second_name, void (*Blue_Callback)(), void (*Red_Callback)(), bool starts_selected) {
+        name = auton_name; //Sets the name
+        secondName = second_name; //Updates the secondary name
+        blueCallback = Blue_Callback; //Sets callback 1
+        redCallback = Red_Callback; //Sets callback 2
+        selected = starts_selected; //Sets the selected state to what is given
+        multiName = true; //Updates the internal data for 2 name
+    }
+
     void (*blue_callback())() { //Returns the blue callback of the auton
         return blueCallback; //Returns it
     }
@@ -146,8 +170,16 @@ class autons : public brainSpacing { //The autons class that inherits brainSpaci
         selected = set_to; //Updates the state
     }
 
-    string nameIs() const { //Returns the name of the member's string
+    string nameIs(char id) const { //Returns the name of the member's string
+        if (id == 2 && isMultiName()) {
+            return secondName;
+        }
+
         return name; //Returns it
+    }
+
+    bool isMultiName() const {
+        return multiName;
     }
 
     private: //The private section. The protected section of the parent gets added to this section
@@ -408,7 +440,7 @@ class AutonManager {
             getID() == 1 ? output = "Blue" : output = "Red"; //Sets it to this by default (if nothing selected, show color)
             for (const auto &a : autos) { //Goes through the autons
                 if (a.isSelected()) { //If any are selected
-                    output = a.nameIs(); //Set the string to the name and
+                    output = a.nameIs(getID()); //Set the string to the name and
                     output += getID() == 1 ? " B" : " R"; //The color tag
                 }
             }
@@ -692,7 +724,7 @@ class AutonManager {
                 textColor = BLACK; //Sets the text color to black
                 color = u.isSelected() ? YELLOW : WHITE; //And the background to yellow if selected and white otherwise
                 pros::screen::set_eraser(BLACK);
-                u.drawBox(); //Then it draws the auton
+                u.drawBox(getID()); //Then it draws the auton
             }
             //All screens auto-fill in any available space,
             //So even though the utilities probably will have less
@@ -721,7 +753,8 @@ class AutonManager {
             
                 color = a.isSelected() ? YELLOW : BLACK; //Sets background color to yellow if selected, black if not
                 pros::screen::set_eraser(BLACK);
-                a.drawBox(); //Draws the auton
+                a.drawBox(getID()); //Draws the auton
+                //If it has 2 names then it grabs whichever name should be displayed for the screen
             }
 
             for (auto &u : utilAutos) {
@@ -737,7 +770,7 @@ class AutonManager {
             if (u.getID() == 3) textColor = BLACK; //If utility, set text to white
             color = WHITE; //Background color is white
             pros::screen::set_eraser(BLACK);
-            u.drawBox(); //Draws the utility box
+            u.drawBox(getID()); //Draws the utility box
         } //They get drawn once
     }
 
@@ -751,7 +784,7 @@ class AutonManager {
             setID(autonID); //Sets the screen ID so if nothing is selected the current screen is saved
 
             for (auto &a : autos) { //For every auton stored
-                autonName == a.nameIs() ? a.setSelected(true) : a.setSelected(false);
+                autonName == a.nameIs(getID()) ? a.setSelected(true) : a.setSelected(false);
                 a.isSelected() ? autoIsSelected = true : 1; //If auto is selected, tell manager an auto is selected
             }
 
@@ -797,7 +830,7 @@ class AutonManager {
         string outputString = "\n" + std::to_string(getID()); //Sets it to the screen ID by default
         for (auto &a : autos) { //For every auton
             if (a.isSelected()) { //If it is selected
-                outputString = a.nameIs() + "\n" + std::to_string(getID()); //Set the name, make a new line, add ID
+                outputString = a.nameIs(getID()) + "\n" + std::to_string(getID()); //Set the name, make a new line, add ID
             }
         }
 
